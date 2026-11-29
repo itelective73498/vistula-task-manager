@@ -4,22 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Team Contribution</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #202124; }
+    main { padding: 1.5rem; border: 1px solid #ccc; border-radius: 8px; }
+    h1 { margin-top: 0; }
+    button { padding: .5rem .9rem; cursor: pointer; font: inherit; }
+    button:disabled { cursor: wait; opacity: .65; }
+    #contributor-student-id { min-height: 1.5em; }
+    #contributor-student-id.error { color: #b00020; }
+    a { color: #0645ad; }
+    @media (max-width: 480px) {
+      body { margin: 1rem auto; }
+      main { padding: 1rem; }
+      button { width: 100%; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Team Contribution</h1>
-  <button id="load-contributor" type="button">Show Contributor</button>
-  <p id="contributor-student-id"></p>
-  <p><a href="index.html">Back to Task Manager</a></p>
+  <main>
+    <h1>Team Contribution</h1>
+    <button id="load-contributor" type="button">Show Contributor</button>
+    <p id="contributor-student-id" role="status" aria-live="polite"></p>
+    <p><a href="index.html">Back to Task Manager</a></p>
+  </main>
   <script>
-    document.getElementById("load-contributor").addEventListener("click", async () => {
-      const out = document.getElementById("contributor-student-id");
+    const loadButton = document.getElementById("load-contributor");
+    const output = document.getElementById("contributor-student-id");
+
+    loadButton.addEventListener("click", async () => {
+      loadButton.disabled = true;
+      output.classList.remove("error");
+      output.textContent = "Loading contributor...";
+
       try {
-        const res = await fetch("contribution.json");
-        if (!res.ok) throw new Error(res.status);
-        const data = await res.json();
-        out.textContent = "Contributor Student ID: " + data.contributorStudentId;
-      } catch (e) {
-        out.textContent = "Could not load contribution.json";
+        const response = await fetch("contribution.json");
+        if (!response.ok) {
+          throw new Error(`The contributor file could not be loaded (HTTP ${response.status}).`);
+        }
+        const data = await response.json();
+        if (typeof data.contributorStudentId !== "string" || !data.contributorStudentId.trim()) {
+          throw new Error("The contributor file does not contain a valid student ID.");
+        }
+        output.textContent = `Contributor Student ID: ${data.contributorStudentId}`;
+      } catch (error) {
+        output.classList.add("error");
+        output.textContent = `Unable to show the contributor. ${error.message || "Check your connection and try again."}`;
+      } finally {
+        loadButton.disabled = false;
       }
     });
   </script>
