@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+form { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+form input { flex: 1 1 180px; padding: .5rem; }
+button { padding: .4rem .8rem; cursor: pointer; }
+.task-item { border: 1px solid #ccc; border-radius: 6px; padding: .75rem; margin-bottom: .5rem; }
+.task-title { font-weight: 600; }
+.task-item.done .task-title { text-decoration: line-through; color: #666; }
+#status-message.error { color: #b00020; }
